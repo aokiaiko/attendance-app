@@ -63,8 +63,8 @@ php artisan test
 
 ##　 使用技術
 
-- PHP 8.1
-- Laravel 8.83.8
+- PHP 8.5.13
+- Laravel 13.45.0
 - MySQL 8.0
 - nginx 1.21.1
 
