@@ -174,6 +174,8 @@ class AdminAttendanceTest extends TestCase
         Carbon::setTestNow();
     }
 
+
+
     public function test_admin_attendance_detail_validation_fails_if_clock_in_is_after_clock_out()
     {
         Carbon::setTestNow(Carbon::parse('2026-06-10 09:00:00','Asia/Tokyo'));
@@ -295,7 +297,7 @@ class AdminAttendanceTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_admin_attendance_detail_validation_fails_if_note_is_null()
+    public function test_admin_attendance_detail_validation_fails_without_note()
     {
         Carbon::setTestNow(Carbon::parse('2026-06-10 09:00:00','Asia/Tokyo'));
 
@@ -313,15 +315,21 @@ class AdminAttendanceTest extends TestCase
             'status' => Attendance::STATUS_DONE,
         ]);
 
+        AttendanceBreak::create([
+            'attendance_id' => $attendance->id, 
+            'break_start' => '10:00:00',
+            'break_end'     => '11:00:00',
+        ]);
+
         $response = $this->actingAs($admin)->get("/admin/attendance/{$attendance->id}");
         $response->assertStatus(200);
 
         $actionResponse = $this->actingAs($admin)->patch("/attendance/{$attendance->id}",[
             'clock_in'    => '09:00:00',
             'clock_out'   => '18:00:00',
-            'break_start'  => ['10:00:00','10:00:00'], 
-            'break_end' => ['11:00:00','11:00:00'],
-            'note'                => null,
+            'break_start'  => ['10:00:00',''], 
+            'break_end' => ['11:00:00',''],
+            'note'      => '',
         ]);
 
         $actionResponse->assertStatus(302);
@@ -466,7 +474,6 @@ class AdminAttendanceTest extends TestCase
         Carbon::setTestNow();
     }
 
-
     public function test_admin_transition_to_attendance_detail()
     {
         Carbon::setTestNow(Carbon::parse('2026-06-01 09:00:00','Asia/Tokyo'));
@@ -493,6 +500,12 @@ class AdminAttendanceTest extends TestCase
 
         $showResponse = $this->actingAs($admin)->get("/admin/attendance/{$attendance->id}");
         $showResponse->assertStatus(200);
+        $showResponse->assertSee('2026年');
+        $showResponse->assertSee('6月1日');
+        $showResponse->assertSee('09:00');
+        $showResponse->assertSee('18:00');
+        $showResponse->assertSee('10:00');
+        $showResponse->assertSee('11:00');
 
         Carbon::setTestNow();
     }
@@ -711,6 +724,10 @@ class AdminAttendanceTest extends TestCase
         $updatedAttendance = $attendance->fresh();
         $this->assertEquals('10:30:00', $updatedAttendance->clock_in->format('H:i:s'));
         $this->assertEquals('19:30:00', $updatedAttendance->clock_out->format('H:i:s'));
+        $this->assertDatabaseHas('stamp_correction_requests', [
+             'id' => $request->id,
+             'status' => StampCorrectionRequest::STATUS_APPROVED,
+        ]);
 
         Carbon::setTestNow();
     }
