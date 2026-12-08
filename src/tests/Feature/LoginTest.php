@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
-     use RefreshDatabase;
+    use RefreshDatabase;
 
-    //ログイン機能
+    // ログイン機能
     public function test_login_user()
     {
 
@@ -18,7 +18,7 @@ class LoginTest extends TestCase
 
         $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "password",
+            'password' => 'password',
             'login_type' => 'user',
         ]);
 
@@ -26,12 +26,12 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    //ログイン--メアドバリデーション
+    // ログイン--メアドバリデーション
     public function test_login_user_validate_email()
     {
         $response = $this->post('/login', [
-            'email' => "",
-            'password' => "password",
+            'email' => '',
+            'password' => 'password',
             'login_type' => 'user',
         ]);
 
@@ -42,14 +42,14 @@ class LoginTest extends TestCase
         $this->assertEquals('メールアドレスを入力してください', $errors->first('email'));
     }
 
-    //ログイン--パスワードバリデーション
+    // ログイン--パスワードバリデーション
     public function test_login_user_validate_password()
     {
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "",
+            'password' => '',
             'login_type' => 'user',
         ]);
 
@@ -60,14 +60,14 @@ class LoginTest extends TestCase
         $this->assertEquals('パスワードを入力してください', $errors->first('password'));
     }
 
-    //ログイン--不一致
+    // ログイン--不一致
     public function test_login_user_validate_user()
     {
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "password123",
+            'password' => 'password123',
             'login_type' => 'user',
         ]);
 
@@ -78,17 +78,15 @@ class LoginTest extends TestCase
         $this->assertEquals('ログイン情報が登録されていません。', $errors->first('email'));
     }
 
-
-
     public function test_login_admin()
     {
         $user = User::factory()->create([
-           'role' => 'admin',
+            'role' => 'admin',
         ]);
 
-         $response = $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "password",
+            'password' => 'password',
             'login_type' => 'admin',
         ]);
 
@@ -96,12 +94,12 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    //ログイン--メアドバリデーション
+    // ログイン--メアドバリデーション
     public function test_login_admin_validate_email()
     {
         $response = $this->post('/login', [
-            'email' => "",
-            'password' => "password",
+            'email' => '',
+            'password' => 'password',
             'login_type' => 'admin',
         ]);
 
@@ -112,16 +110,16 @@ class LoginTest extends TestCase
         $this->assertEquals('メールアドレスを入力してください', $errors->first('email'));
     }
 
-    //ログイン--パスワードバリデーション
+    // ログイン--パスワードバリデーション
     public function test_login_admin_validate_password()
     {
         $user = User::factory()->create([
-           'role' => 'admin',
+            'role' => 'admin',
         ]);
 
         $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "",
+            'password' => '',
             'login_type' => 'admin',
         ]);
 
@@ -132,16 +130,16 @@ class LoginTest extends TestCase
         $this->assertEquals('パスワードを入力してください', $errors->first('password'));
     }
 
-    //ログイン--不一致
+    // ログイン--不一致
     public function test_login_admin_validate_user()
     {
         $user = User::factory()->create([
-           'role' => 'admin',
+            'role' => 'admin',
         ]);
 
         $response = $this->post('/login', [
             'email' => $user->email,
-            'password' => "password123",
+            'password' => 'password123',
             'login_type' => 'admin',
         ]);
 
@@ -151,5 +149,4 @@ class LoginTest extends TestCase
         $errors = session('errors');
         $this->assertEquals('ログイン情報が登録されていません。', $errors->first('email'));
     }
-
 }

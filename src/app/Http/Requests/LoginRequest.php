@@ -21,13 +21,11 @@ class LoginRequest extends FortifyLoginRequest
      *
      * @return array
      */
-
-
     public function rules()
     {
         return [
-            'email'=>['required','email'],
-            'password'=>['required','min:8'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'min:8'],
             'login_type' => ['required', 'in:user,admin'],
         ];
     }
@@ -35,11 +33,10 @@ class LoginRequest extends FortifyLoginRequest
     public function messages()
     {
         return [
-             'email.required' => 'メールアドレスを入力してください',
-             'email.email' =>'メール形式で入力してくだい',
-             'password.required' => 'パスワードを入力してください',
-             'password.min' =>'パスワードは８文字以上で入力してください',
+            'email.required' => 'メールアドレスを入力してください',
+            'email.email' => 'メール形式で入力してくだい',
+            'password.required' => 'パスワードを入力してください',
+            'password.min' => 'パスワードは８文字以上で入力してください',
         ];
     }
-
 }

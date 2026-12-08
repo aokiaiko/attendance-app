@@ -22,6 +22,14 @@ php artisan migrate
 php artisan db:seed
 ```
 
+## コード整形
+
+Laravel Pintを使用してコードの自動整形を行っています。
+
+```bash
+docker compose exec php ./vendor/bin/pint
+```
+
 ## テスト
 
 ### テスト用データベース作成
