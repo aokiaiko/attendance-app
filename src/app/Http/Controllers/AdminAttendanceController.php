@@ -47,8 +47,8 @@ class AdminAttendanceController extends Controller
         $user = User::findOrFail($userId);
 
         $month = request('month')
-        ? Carbon::parse(request('month'))
-        : Carbon::now();
+            ? Carbon::parse(request('month'))
+            : Carbon::now();
 
         $attendances = Attendance::with('breaks')
             ->where('user_id', $user->id)
@@ -129,12 +129,18 @@ class AdminAttendanceController extends Controller
 
     public function exportCsv($userId)
     {
-        $user = User::findOrFail($id);
+        $user = User::findOrFail($userId);
+
+        $month = request('month')
+            ? Carbon::parse(request('month'))
+            : Carbon::now();
 
         $attendances = Attendance::where('user_id', $userId)
+            ->whereYear('work_date', $month->year)
+            ->whereMonth('work_date', $month->month)
             ->get();
 
-        $fileName = "{$user->name}_attendance.csv";
+        $fileName = "{$user->name}_{$month->format('Y-m')}_attendance.csv";
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -151,14 +157,14 @@ class AdminAttendanceController extends Controller
                 '日付',
                 '出勤',
                 '退勤',
-            ]);
+            ], escape: '');
 
             foreach ($attendances as $attendance) {
                 fputcsv($file, [
-                    $attendance->work_date,
-                    $attendance->clock_in,
-                    $attendance->clock_out,
-                ]);
+                    $attendance->work_date->format('Y-m-d'),
+                    $attendance->clock_in?->format('H:i'),
+                    $attendance->clock_out?->format('H:i'),
+                ], escape: '');
             }
 
             fclose($file);
