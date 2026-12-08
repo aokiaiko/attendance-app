@@ -11,14 +11,12 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Fortify;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
-
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -43,7 +41,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::verifyEmailView(function () {
-        return view('auth.verify-email');
+            return view('auth.verify-email');
         });
 
         Fortify::authenticateUsing(function (Request $request) {

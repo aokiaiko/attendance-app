@@ -24,6 +24,6 @@ class AttendanceBreak extends Model
 
     public function attendance()
     {
-       return $this->belongsTo(Attendance::class);
+        return $this->belongsTo(Attendance::class);
     }
 }

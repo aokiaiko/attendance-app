@@ -1,14 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminAuthController;
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\AttendanceBreakController;
-use App\Http\Controllers\StampCorrectionRequestController;
 use App\Http\Controllers\AdminAttendanceController;
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminStaffController;
 use App\Http\Controllers\AdminStampCorrectionRequestController;
-
+use App\Http\Controllers\AttendanceBreakController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\StampCorrectionRequestController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,7 +19,7 @@ use App\Http\Controllers\AdminStampCorrectionRequestController;
 | contains the "web" middleware group. Now create something great!
 |
 */
-Route::middleware(['auth','verified'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'create'])->name('attendance.create');
     Route::post('/attendance', [AttendanceController::class, 'clockIn'])->name('attendance.clockIn');
     Route::post('/attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clockOut');
@@ -30,9 +29,9 @@ Route::middleware(['auth','verified'])->group(function () {
     Route::get('/attendance/detail/{id}', [AttendanceController::class, 'show'])->name('attendance.show');
     Route::post('/attendance/detail/{id}', [StampCorrectionRequestController::class, 'store'])->name('stamp_correction_request.store');
     Route::get('/stamp_correction_request/list', [StampCorrectionRequestController::class, 'index'])->name('stamp_correction_request.index');
-});  
+});
 
-Route::middleware(['auth','admin'])->group(function () {    
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/attendance/list', [AdminAttendanceController::class, 'index'])->name('admin.attendance.index');
     Route::get('/admin/attendance/{id}', [AdminAttendanceController::class, 'show'])->name('admin.attendance.show');
     Route::patch('/attendance/{id}', [AdminAttendanceController::class, 'update'])->name('attendance.update');
@@ -41,6 +40,6 @@ Route::middleware(['auth','admin'])->group(function () {
     Route::get('/admin/staff/list', [AdminStaffController::class, 'index'])->name('admin.staff.index');
     Route::get('/stamp_correction_request/approve/{attendance_correct_request_id}', [AdminStampCorrectionRequestController::class, 'show'])->name('stamp_correction_request.show');
     Route::patch('/stamp_correction_request/approve/{attendance_correct_request_id}', [AdminStampCorrectionRequestController::class, 'approve'])->name('stamp_correction_request.approve');
-}); 
-  
-Route::get('/admin/login', [AdminAuthController::class,'showLogin'])->name('admin.login');
+});
+
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');

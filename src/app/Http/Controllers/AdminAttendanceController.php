@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Attendance;
 use App\Http\Requests\AdminAttendanceRequest;
+use App\Models\Attendance;
+use App\Models\User;
 use Carbon\Carbon;
 
 class AdminAttendanceController extends Controller
@@ -19,24 +19,25 @@ class AdminAttendanceController extends Controller
 
         $users = User::with(['attendances' => function ($query) use ($date) {
             $query->with('breaks')
-              ->whereDate('work_date', $date);
+                ->whereDate('work_date', $date);
         }])
-        ->where('role', 'user')
-        ->get()
-        ->map(function ($user) { 
-            $user->attendance = $user->attendances->first(); 
-            return $user;
-        });
+            ->where('role', 'user')
+            ->get()
+            ->map(function ($user) {
+                $user->attendance = $user->attendances->first();
 
-        return view('admin.attendances.index',compact('users', 'date'));
+                return $user;
+            });
+
+        return view('admin.attendances.index', compact('users', 'date'));
     }
 
     public function show($attendanceId)
     {
-        $attendance = Attendance::with('user', 'breaks','pendingCorrection.breaks')
-                     ->findOrFail($attendanceId);
+        $attendance = Attendance::with('user', 'breaks', 'pendingCorrection.breaks')
+            ->findOrFail($attendanceId);
 
-        return view('admin.attendances.show',compact('attendance'));
+        return view('admin.attendances.show', compact('attendance'));
     }
 
     public function staffAttendances($userId)
@@ -45,87 +46,86 @@ class AdminAttendanceController extends Controller
 
         $user = User::findOrFail($userId);
 
-        $month = request('month') 
-        ? Carbon::parse(request('month')) 
+        $month = request('month')
+        ? Carbon::parse(request('month'))
         : Carbon::now();
 
-
         $attendances = Attendance::with('breaks')
-           ->where('user_id', $user->id)
-           ->whereYear('work_date', $month->year)
-           ->whereMonth('work_date', $month->month)
-           ->get();
+            ->where('user_id', $user->id)
+            ->whereYear('work_date', $month->year)
+            ->whereMonth('work_date', $month->month)
+            ->get();
 
         $dates = [];
 
         $lastDay = $month->daysInMonth;
 
         for ($day = 1; $day <= $lastDay; $day++) {
-          $dates[] = sprintf(
-            '%04d-%02d-%02d',
-             $month->year,
-             $month->month,
-             $day
-          );
-        }   
+            $dates[] = sprintf(
+                '%04d-%02d-%02d',
+                $month->year,
+                $month->month,
+                $day
+            );
+        }
 
         $calendar = [];
 
         foreach ($dates as $date) {
-           $attendanceData = null;
+            $attendanceData = null;
 
-           foreach ($attendances as $attendance) {
-              if ($attendance->work_date->format('Y-m-d') == $date) {
-                  $attendanceData = $attendance;
-                  break;
-              }
-           }
+            foreach ($attendances as $attendance) {
+                if ($attendance->work_date->format('Y-m-d') == $date) {
+                    $attendanceData = $attendance;
+                    break;
+                }
+            }
 
-           $calendar[] = [
-               'date' => \Carbon\Carbon::parse($date),
-               'attendance' => $attendanceData,
-           ];
+            $calendar[] = [
+                'date' => Carbon::parse($date),
+                'attendance' => $attendanceData,
+            ];
         }
 
-        return view('admin.staffs.attendances',compact('user','calendar','month'));
+        return view('admin.staffs.attendances', compact('user', 'calendar', 'month'));
     }
 
-    public function update(AdminAttendanceRequest $request,$attendanceId)
+    public function update(AdminAttendanceRequest $request, $attendanceId)
     {
         $attendance = Attendance::findOrFail($attendanceId);
-       
-        $workDate =  $attendance->work_date->format('Y-m-d');
+
+        $workDate = $attendance->work_date->format('Y-m-d');
 
         $attendance->update([
-           'clock_in' => $request->clock_in ? $workDate . ' ' . $request->clock_in : $attendance->clock_in,
-           'clock_out' => $request->clock_out ? $workDate . ' ' . $request->clock_out : $attendance->clock_out,
-           'note' => $request->note,
+            'clock_in' => $request->clock_in ? $workDate.' '.$request->clock_in : $attendance->clock_in,
+            'clock_out' => $request->clock_out ? $workDate.' '.$request->clock_out : $attendance->clock_out,
+            'note' => $request->note,
         ]);
 
         $breakStarts = $request->break_start ?? [];
         $breakEnds = $request->break_end ?? [];
 
         foreach ($breakStarts as $index => $breakStart) {
-          $breakEnd = $breakEnds[$index] ?? null;
+            $breakEnd = $breakEnds[$index] ?? null;
 
-          if ($index < $attendance->breaks->count()) {
-              $break = $attendance->breaks[$index];
-              
-              $attendance->breaks[$index]->update([
-                 'break_start' =>  $breakStart ? $workDate . ' ' . $breakStart : $break->break_start,
-                 'break_end' => $breakEnd ? $workDate . ' ' . $breakEnd : $break->break_end,
-               ]);
-           } elseif  ($breakStart && $breakEnd) {
-                     $attendance->breaks()->create([
-                        'break_start' => $workDate . ' ' . $breakStart,
-                        'break_end' => $workDate . ' ' . $breakEnd,
-                     ]);
-           }
+            if ($index < $attendance->breaks->count()) {
+                $break = $attendance->breaks[$index];
+
+                $attendance->breaks[$index]->update([
+                    'break_start' => $breakStart ? $workDate.' '.$breakStart : $break->break_start,
+                    'break_end' => $breakEnd ? $workDate.' '.$breakEnd : $break->break_end,
+                ]);
+            } elseif ($breakStart && $breakEnd) {
+                $attendance->breaks()->create([
+                    'break_start' => $workDate.' '.$breakStart,
+                    'break_end' => $workDate.' '.$breakEnd,
+                ]);
+            }
         }
-        return redirect()->route('admin.attendance.show', $attendance->id);
-        
-    }
 
+        return redirect()->route('admin.attendance.show', $attendance->id);
+
+    }
 
     public function exportCsv($userId)
     {
@@ -166,5 +166,4 @@ class AdminAttendanceController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
-
 }

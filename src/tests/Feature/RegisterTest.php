@@ -12,10 +12,10 @@ class RegisterTest extends TestCase
     public function test_register_user()
     {
         $response = $this->post('/register', [
-            'name' => "テストユーザ",
-            'email' => "test@gmail.com",
-            'password' => "password",
-            'password_confirmation' => "password",
+            'name' => 'テストユーザ',
+            'email' => 'test@gmail.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
         ]);
 
         $this->assertDatabaseHas('users', [
@@ -27,10 +27,10 @@ class RegisterTest extends TestCase
     public function test_register_user_validate_name()
     {
         $response = $this->post('/register', [
-            'name' => "",
-            'email' => "test@gmail.com",
-            'password' => "password",
-            'password_confirmation' => "password",
+            'name' => '',
+            'email' => 'test@gmail.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
         ]);
 
         $response->assertStatus(302);
@@ -43,10 +43,10 @@ class RegisterTest extends TestCase
     public function test_register_user_validate_email()
     {
         $response = $this->post('/register', [
-            'name' => "テストユーザ",
-            'email' => "",
-            'password' => "password",
-            'password_confirmation' => "password",
+            'name' => 'テストユーザ',
+            'email' => '',
+            'password' => 'password',
+            'password_confirmation' => 'password',
         ]);
 
         $response->assertStatus(302);
@@ -59,10 +59,10 @@ class RegisterTest extends TestCase
     public function test_register_user_validate_password()
     {
         $response = $this->post('/register', [
-            'name' => "テストユーザ",
-            'email' => "test@gmail.com",
-            'password' => "",
-            'password_confirmation' => "password",
+            'name' => 'テストユーザ',
+            'email' => 'test@gmail.com',
+            'password' => '',
+            'password_confirmation' => 'password',
         ]);
 
         $response->assertStatus(302);
@@ -75,10 +75,10 @@ class RegisterTest extends TestCase
     public function test_register_user_validate_password_under7()
     {
         $response = $this->post('/register', [
-            'name' => "テストユーザ",
-            'email' => "test@gmail.com",
-            'password' => "passwor",
-            'password_confirmation' => "password",
+            'name' => 'テストユーザ',
+            'email' => 'test@gmail.com',
+            'password' => 'passwor',
+            'password_confirmation' => 'password',
         ]);
 
         $response->assertStatus(302);
@@ -91,10 +91,10 @@ class RegisterTest extends TestCase
     public function test_register_user_validate_confirm_password()
     {
         $response = $this->post('/register', [
-            'name' => "テストユーザ",
-            'email' => "test@gmail.com",
-            'password' => "password",
-            'password_confirmation' => "password123",
+            'name' => 'テストユーザ',
+            'email' => 'test@gmail.com',
+            'password' => 'password',
+            'password_confirmation' => 'password123',
         ]);
 
         $response->assertStatus(302);
@@ -103,6 +103,4 @@ class RegisterTest extends TestCase
         $errors = session('errors');
         $this->assertEquals('パスワードと一致しません', $errors->first('password_confirmation'));
     }
-
-
 }

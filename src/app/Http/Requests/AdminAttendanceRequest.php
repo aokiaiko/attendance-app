@@ -28,7 +28,7 @@ class AdminAttendanceRequest extends FormRequest
             'clock_out' => ['nullable'],
             'break_start.*' => ['nullable'],
             'break_end.*' => ['nullable'],
-            'note'=>['required'],
+            'note' => ['required'],
         ];
     }
 
@@ -39,7 +39,7 @@ class AdminAttendanceRequest extends FormRequest
         ];
     }
 
-     public function withValidator($validator)
+    public function withValidator($validator)
     {
         $validator->after(function ($validator) {
             $clockIn = $this->input('clock_in');
@@ -51,41 +51,37 @@ class AdminAttendanceRequest extends FormRequest
                     '出勤時間もしくは退勤時間が不適切な値です'
                 );
             }
-            
+
             $breakStarts = $this->input('break_start', []);
             $breakEnds = $this->input('break_end', []);
 
             foreach ($breakStarts as $index => $breakStart) {
                 $breakEnd = $breakEnds[$index] ?? null;
 
-                $label = '休憩' . ($index === 0 ? '' : $index + 1);
+                $label = '休憩'.($index === 0 ? '' : $index + 1);
 
                 if ($breakStart && $clockIn && $breakStart < $clockIn) {
                     $validator->errors()->add(
-                        'break_time.' . $index,
-                        $label . 'の時間が不適切な値です'
+                        'break_time.'.$index,
+                        $label.'の時間が不適切な値です'
                     );
                 }
 
-                if ($breakStart &&  $clockOut && $breakStart > $clockOut) {
+                if ($breakStart && $clockOut && $breakStart > $clockOut) {
                     $validator->errors()->add(
-                        'break_time.' . $index,
-                        $label . 'の時間が不適切な値です'
+                        'break_time.'.$index,
+                        $label.'の時間が不適切な値です'
                     );
                 }
 
                 if ($breakEnd && $clockOut && $breakEnd > $clockOut) {
                     $validator->errors()->add(
-                        'break_time.' . $index,
-                        $label . 'の時間もしくは退勤時間が不適切な値です'
+                        'break_time.'.$index,
+                        $label.'の時間もしくは退勤時間が不適切な値です'
                     );
                 }
-                
+
             }
         });
     }
-    
-
 }
-
-

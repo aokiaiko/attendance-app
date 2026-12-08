@@ -17,9 +17,9 @@ class CreateStampCorrectionRequestBreaksTable extends Migration
             $table->id();
             $table->foreignId('stamp_correction_request_id');
             $table->foreign('stamp_correction_request_id', 'scr_breaks_request_fk')
-                 ->references('id')
-                 ->on('stamp_correction_requests')
-                 ->cascadeOnDelete();
+                ->references('id')
+                ->on('stamp_correction_requests')
+                ->cascadeOnDelete();
             $table->dateTime('requested_break_start')->nullable();
             $table->dateTime('requested_break_end')->nullable();
             $table->timestamps();
